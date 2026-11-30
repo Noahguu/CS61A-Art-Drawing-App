@@ -1,0 +1,15 @@
+Phase 3 extensions — Animator as a small coloring / art app
+
+1) Color palette and flood-fill painting — DONE
+The right-hand canvas is a light art surface on top of the animated line drawings. A compact colour palette sits in the top-right of the animation area. Choosing a swatch selects that paint colour (and enters paint mode); an Erase swatch clears a clicked region’s fill. The user clicks inside a finished drawing — a closed pocket between strokes, or the open background — to flood-fill that region. Reset clears all fills, restores the shape/speed sliders, and restarts the line animation clock. Painting unlocks only after the current drawing has fully revealed, so fills never fight mid-animation. Fills are stored as world-coordinate seed+colour records and re-applied on the finished line art.
+
+2) Curve shapes in the draw language — DONE
+Without changing Point, Line, or Path, Shape gained Circle(center, radius) and Bezier(start, control, end). They are registered as constructors, listed in Built-ins, converted to polylines in render.gleam, and usable from draw() code (including a “curves” example drawing).
+
+3) Drag-to-draw tools that write code — DONE
+After the reveal finishes, Line / Circle / Curve tools let the user drag on the canvas. A live preview appears while dragging; on release a Path(...) expression is inserted into the current drawing’s source with start/end times after the existing art so Reset/Start/reverse render and derender the new stroke with the rest. An Erase tool removes a Path(...) literal near a click. Helper-style drawings (fan, string_art, tree, …) wrap only the final expression in list.append so syntax stays valid. Empty drawings count as complete so sketching can start from a blank canvas.
+
+4) Saving / reloading colored artwork — DONE
+Each library entry in localStorage stores name, source, and fills. Painting updates fills immediately; switching drawings or reloading the page restores that drawing’s colours. On load/switch, fills replay with a short staggered reveal after the line art finishes. Reset clears and persists empty fills for the current drawing. Older libraries without a fills field still load (treated as unpainted).
+
+Together: richer geometry, interactive sketching into code, colouring, and persistence of both code and paint — without breaking Phase 1–2 behaviour or q1 compilation. (PNG download was considered and skipped.)
