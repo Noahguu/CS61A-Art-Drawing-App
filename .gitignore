@@ -2,3 +2,5 @@ build/
 .server_logs/
 .provenance/
 *.zip
+# Deployable copy lives in docs/ for GitHub Pages; keep public/ local-only.
+public/

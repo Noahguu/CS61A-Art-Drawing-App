@@ -1,0 +1,372 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+.drawing-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.drawing-select {
+  min-width: 0;
+  max-width: 180px;
+  padding: 4px 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #0f0f1e;
+  color: #d4c5a0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.drawing-select:hover,
+.drawing-select:focus {
+  border-color: #7a7aba;
+  outline: none;
+}
+.drawing-delete {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  color: #ffb4c0;
+  border-color: #8a3a4a;
+}
+.drawing-delete:hover {
+  background: #3a1a24;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Parse/eval error overlay on the animation pane. */
+.error-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 10px 14px;
+  max-height: 40%;
+  overflow: auto;
+  border: 1px solid #8a3a4a;
+  border-radius: 4px;
+  background: rgba(40, 12, 20, 0.92);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #ffb4c0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  z-index: 5;
+}
+.app.code-hidden .error-banner { padding-top: 12px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Drag-to-draw tools — top-left of the animation pane.
+   Paint mode is entered by picking a palette colour (no Paint button). */
+.draw-tools {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  background: rgba(15, 15, 30, 0.9);
+}
+/* Sit below the reveal-code button when the code column is collapsed. */
+.app.code-hidden .draw-tools {
+  top: 52px;
+}
+.draw-tools.draw-tools-waiting {
+  display: none;
+}
+.tool-btn {
+  min-width: 0;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #3a3a5e;
+  border-radius: 5px;
+  background: #1a1a28;
+  color: #c8c8d8;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+}
+.tool-btn:hover {
+  border-color: #6a6aaa;
+  color: #e8e8f0;
+}
+.tool-btn.selected {
+  border-color: #7eb8c9;
+  background: #1a3038;
+  color: #7eb8c9;
+}
+
+/* Color palette — top-right of the animation pane.
+   Hidden until the line art finishes revealing (toggled from canvas.mjs). */
+.palette {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 8;
+  padding: 8px;
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  background: rgba(15, 15, 30, 0.9);
+}
+.palette.palette-waiting {
+  display: none;
+}
+.palette-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  gap: 6px;
+}
+.palette-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.palette-swatch:hover {
+  transform: scale(1.08);
+}
+.palette-swatch.selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.palette-erase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a28;
+  color: #c8c8d8;
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* Shape + speed controls, bottom-right of the animation pane. */
+.sliders {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 6;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: rgba(15, 15, 30, 0.88);
+}
+.playback-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.playback-btn {
+  min-width: 64px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.slider-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.slider-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sliders input[type="range"] {
+  width: 160px;
+  cursor: pointer;
+}
+.slider-shape .slider-label { color: #c4a574; }
+.slider-shape input[type="range"] { accent-color: #c4a574; }
+.slider-speed .slider-label { color: #7eb8c9; }
+.slider-speed input[type="range"] { accent-color: #7eb8c9; }
+
